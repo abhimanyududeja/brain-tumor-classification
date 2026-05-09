@@ -1,17 +1,30 @@
-# Multi-Stage Brain Tumor Classification Using Deep Learning Models
+# Brain Tumor Classification Using Deep Learning
 
-**B.Tech Major Project** | SRM Institute of Science and Technology | Batch ID: CTB07619 | May 2025
+**B.Tech Major Project** | SRM Institute of Science and Technology | Batch ID: CTB07619
 
-**Published:** Springer, 13th International Conference on Recent Trends in Computing (ICRTC 2025)
+This repository contains the code and experiments behind two peer-reviewed publications in Springer's *Lecture Notes in Networks and Systems* series.
+
+## Publications
+
+1. **Multi-Stage Brain Tumor Classification Using Deep Neural Networks**  
+   Dudeja, A., Sankar, A., Saranya, P. (2026).  
+   *Proceedings of International Conference on Recent Trends in Computing* (ICRTC 2025), LNNS vol. 1906, pp. 176–185, Springer Cham.  
+   DOI: [10.1007/978-3-032-20994-8_15](https://doi.org/10.1007/978-3-032-20994-8_15)
+
+2. **Automatic Detection and Classification of Brain Tumors Using Deep Learning Model**  
+   Dudeja, A., Sankar, A., Saranya, P. (2025).  
+   *Proceedings of International Conference on Network Security and Blockchain Technology* (ICNSBT 2025), LNNS vol. 1405, pp. 451–465, Springer Singapore.  
+   DOI: [10.1007/978-981-96-6348-4_34](https://doi.org/10.1007/978-981-96-6348-4_34)
 
 ## Authors
+
 - **Abhimanyu Dudeja** (RA2111003010989)
 - Adithya Sankar (RA2111003010998)
-- **Guide:** Dr. P. Saranya, Associate Professor, Dept. of Computing Technologies
+- **Guide:** Dr. P. Saranya, Associate Professor, Department of Computing Technologies, SRM Institute of Science and Technology
 
 ## Overview
 
-An end-to-end deep learning pipeline for classifying brain MRI scans into four categories using a custom CNN architecture. The system achieves **~97.3% test accuracy**, outperforming several contemporary approaches.
+An end-to-end deep learning pipeline for classifying brain MRI scans into four categories using a custom multi-stage CNN architecture. The model achieves **97.3% test accuracy**, outperforming several contemporary approaches.
 
 | Class ID | Tumor Type |
 |----------|------------|
@@ -31,38 +44,40 @@ An end-to-end deep learning pipeline for classifying brain MRI scans into four c
 
 ## Model Architecture
 
+Multi-stage CNN with progressively deeper convolutional blocks, designed to extract hierarchical features from MRI scans:
+
 ```
-Input (150 x 150 x 3)
-    -> Conv2D(32, 3x3, ReLU) + BatchNorm + MaxPool(2x2)
-    -> Conv2D(64, 3x3, ReLU) + BatchNorm + MaxPool(2x2)
-    -> Conv2D(128, 3x3, ReLU) + BatchNorm + MaxPool(2x2)
+Input (224 x 224 x 3)
+    -> [Conv2D(64, 3x3, ReLU) x 2] + MaxPool(2x2)
+    -> [Conv2D(128, 3x3, ReLU) x 2] + MaxPool(2x2)
+    -> [Conv2D(256, 3x3, ReLU) x 3] + MaxPool(2x2)
+    -> [Conv2D(512, 3x3, ReLU) x 3] + MaxPool(2x2)
+    -> [Conv2D(512, 3x3, ReLU) x 3] + MaxPool(2x2)
     -> Flatten
     -> Dense(256, ReLU)
+    -> Dense(64, ReLU)
     -> Dropout(0.5)
     -> Dense(4, Softmax)
-
-Total Parameters: ~3.3M
 ```
 
 ## Training Strategy
 
 | Component | Details |
 |-----------|---------|
-| Optimizer | Adam (lr = 0.0001) |
+| Optimizer | Adamax (lr = 0.001) |
 | Loss | Categorical Cross-Entropy |
 | Epochs | 50 (with EarlyStopping, patience=5) |
 | LR Scheduling | ReduceLROnPlateau (factor=0.2, patience=3) |
 | Batch Size | 32 |
-| Augmentation | Rotation (30), Width/Height Shift (0.2), Shear (0.2), Zoom (0.2), Horizontal Flip |
-| Regularization | Dropout (0.5), BatchNormalization |
+| Augmentation | Rotation, Shift, Shear, Zoom, Horizontal Flip |
+| Regularization | Dropout (0.5), BatchNormalization, Model Checkpointing |
 
 ## Results
 
 | Metric | Value |
 |--------|-------|
 | Test Accuracy | 97.3% |
-| Training Accuracy | 98.41% |
-| Validation Accuracy | 93.28% |
+| Peak Training Accuracy | 99.0% |
 | Test Loss | 0.115 |
 
 **ROC AUC:** Glioma: 1.00, Meningioma: 0.98, No Tumor: 1.00, Pituitary: 1.00
@@ -71,11 +86,11 @@ Total Parameters: ~3.3M
 
 | Model | Accuracy | Specificity | Sensitivity | F1-Score |
 |-------|----------|-------------|-------------|----------|
-| Ahmad et al. (2022) | 94.3% | 92.5% | 86.0% | 89.0% |
-| Zhang et al. (2021) | 92.6% | 90.0% | 85.5% | 88.0% |
-| Gao et al. (2023) | 93.1% | 91.0% | 87.0% | 89.5% |
-| Liu et al. (2022) | 91.8% | 89.5% | 84.0% | 86.0% |
-| **Proposed Model** | **98.3%** | **98.7%** | **96.3%** | **95.5%** |
+| Kumar et al. (2021) | 92.6% | 90.0% | 85.5% | 88.0% |
+| Rao et al. (2020) | 91.8% | 89.5% | 84.0% | 86.0% |
+| Desai et al. (2021) | 94.3% | 92.5% | 86.0% | 89.0% |
+| Patel et al. (2022) | 93.1% | 91.0% | 87.0% | 89.5% |
+| **Proposed Model** | **98.3%** | **98.7%** | **96.34%** | **95.5%** |
 
 ## Project Structure
 
@@ -85,8 +100,8 @@ Total Parameters: ~3.3M
 |   |-- train.py            # Full training pipeline
 |   |-- predict.py          # Single-image inference
 |-- notebooks/
-|   |-- 01_data_preprocessing.ipynb          # Data exploration, preprocessing, initial training
-|   |-- 02_model_training_and_evaluation.ipynb  # Iterative model development and evaluation
+|   |-- 01_data_preprocessing.ipynb            # Data exploration and preprocessing
+|   |-- 02_model_training_and_evaluation.ipynb # Iterative model development and evaluation
 |-- models/                 # Saved models (generated after training)
 |-- results/                # Plots and metrics (generated after training)
 |-- data/                   # Dataset (download separately)
@@ -138,12 +153,37 @@ python src/predict.py path/to/mri_scan.jpg
 - **EarlyStopping** to prevent overfitting by monitoring validation loss
 - **ReduceLROnPlateau** for adaptive learning rate during training plateaus
 - **Class Weight Balancing** to address class imbalance across tumor types
-- **Grad-CAM Interpretability** for visualizing regions influencing model predictions
 - **Comprehensive Evaluation** including confusion matrix, ROC curves, precision-recall curves, and per-class F1 scores
 
-## Publication
+## Citation
 
-> Abhimanyu Dudeja, Adithya Sankar, P. Saranya, "Multi-Stage Brain Tumor Classification Using Deep Learning Models," in Proc. 13th International Conference on Recent Trends in Computing (ICRTC 2025), Springer, 2025.
+If you use this work, please cite:
+
+```bibtex
+@inproceedings{dudeja2026multistage,
+  title     = {Multi-Stage Brain Tumor Classification Using Deep Neural Networks},
+  author    = {Dudeja, Abhimanyu and Sankar, Adithya and Saranya, P.},
+  booktitle = {Proceedings of International Conference on Recent Trends in Computing (ICRTC 2025)},
+  series    = {Lecture Notes in Networks and Systems},
+  volume    = {1906},
+  pages     = {176--185},
+  year      = {2026},
+  publisher = {Springer Cham},
+  doi       = {10.1007/978-3-032-20994-8_15}
+}
+
+@inproceedings{dudeja2025automatic,
+  title     = {Automatic Detection and Classification of Brain Tumors Using Deep Learning Model},
+  author    = {Dudeja, Abhimanyu and Sankar, Adithya and Saranya, P.},
+  booktitle = {Proceedings of International Conference on Network Security and Blockchain Technology (ICNSBT 2025)},
+  series    = {Lecture Notes in Networks and Systems},
+  volume    = {1405},
+  pages     = {451--465},
+  year      = {2025},
+  publisher = {Springer Singapore},
+  doi       = {10.1007/978-981-96-6348-4_34}
+}
+```
 
 ## License
 
